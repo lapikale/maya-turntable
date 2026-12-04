@@ -6,23 +6,35 @@ def create_turntable():
     pass
 
 # Create point light
-def create_point_light():
-    p_light = cmds.pointLight(name="light1")
-    intensity = 5
-    cmds.setAttr(f"{p_light}.intensity", intensity)
+
+class Light():
+
+    def __init__(self):
+        self.intensity = 5
+
+    def create_point_light(self):
+        self.p_light = cmds.pointLight(name="light1")
+        cmds.setAttr(f"{self.p_light}.intensity", self.intensity)
 
 # Create beveled platform
-def create_platform():
-    p_height = 0.5
-    platform = cmds.polyCylinder(name="platform", height=p_height, radius=3, 
-                                 sx=64, sy=4, sz=1)
-    cmds.move(p_height/2, y=True)
-    cmds.polyBevel('platform.e[256:320]', segments= 3, offset=0.1)
+
+class Platform():
+
+    def __init__(self):
+        self.height = 0.5
+        self.radius = 3
+        if cmds.objExists("platform"):
+            cmds.delete("platform")
+
+    def create_platform(self):
+        self.platform = cmds.polyCylinder(name="platform", height=self.height, 
+                                          radius=self.radius, sx=64, sy=4, sz=1)
+        cmds.move(self.height/2, y=True)
+        cmds.polyBevel('platform.e[256:320]', segments= 3, offset=0.1)
     
 
 # Render window
 
-# Create GUI
 
-create_point_light()
-create_platform()
+#create_point_light()
+#create_platform()
