@@ -3,6 +3,7 @@ import importlib
 from PySide6 import QtWidgets, QtCore
 from shiboken6 import wrapInstance
 
+import maya.cmds as cmds
 import maya.OpenMayaUI as omui
 
 import turntable
@@ -28,10 +29,6 @@ class TurntableGUI(QtWidgets.QWidget):
     def create_layout(self):
         self.main_lay = QtWidgets.QVBoxLayout(self)
         self.tabs = QtWidgets.QTabWidget()
-        #self.light_box = QtWidgets.QGroupBox("Light")
-        #self.platform_box = QtWidgets.QGroupBox("Platform")
-        #self.main_lay.addWidget(self.light_box)
-        #self.main_lay.addWidget(self.platform_box)
         self.light_tab = LightGUI()
         self.platform_tab = PlatformGUI()
 
@@ -47,13 +44,32 @@ class LightGUI(QtWidgets.QWidget):
         super().__init__()
         self.light_gen = Light()
         self.create_layout()
-        #self.create_connections()
+        self.create_connections()
 
     def create_layout(self):
         self.main_lay = QtWidgets.QVBoxLayout()
+        self._form_ui()
         self.create_btn = QtWidgets.QPushButton("Create Light")
         self.main_lay.addWidget(self.create_btn)
         self.setLayout(self.main_lay)
+
+    def _form_ui(self):
+        self.form_lay = QtWidgets.QFormLayout()
+        self.light_edit()
+        self.main_lay.addLayout(self.form_lay)
+
+    def light_edit(self):
+        self.light_intensity_dspnbx = QtWidgets.QDoubleSpinBox()
+        self.light_intensity_dspnbx.setValue(5)
+        self.form_lay.addRow("Intensity", self.light_intensity_dspnbx)
+
+    def create_connections(self):
+        self.create_btn.clicked.connect(self.create)
+
+    @QtCore.Slot()
+    def create(self):
+        self.light_gen.intensity = self.light_intensity_dspnbx.value()
+        self.light_gen.create_point_light()
 
 
 class PlatformGUI(QtWidgets.QWidget):
@@ -62,10 +78,33 @@ class PlatformGUI(QtWidgets.QWidget):
         super().__init__()
         self.platform_gen = Platform()
         self.create_layout()
-        #self.create_connections()
+        self.create_connections()
 
     def create_layout(self):
         self.main_lay = QtWidgets.QVBoxLayout()
+        self._form_ui()
         self.create_btn = QtWidgets.QPushButton("Create Platform")
         self.main_lay.addWidget(self.create_btn)
         self.setLayout(self.main_lay)
+
+    def _form_ui(self):
+            self.form_lay = QtWidgets.QFormLayout()
+            self.platform_edit()
+            self.main_lay.addLayout(self.form_lay)
+    
+    def platform_edit(self):
+        self.platform_h_dspnbx = QtWidgets.QDoubleSpinBox()
+        self.platform_r_dspnbx = QtWidgets.QDoubleSpinBox()
+        self.platform_h_dspnbx.setValue(0.5)
+        self.platform_r_dspnbx.setValue(3)
+        self.form_lay.addRow("Height", self.platform_h_dspnbx)
+        self.form_lay.addRow("Radius", self.platform_r_dspnbx)
+    
+    def create_connections(self):
+        self.create_btn.clicked.connect(self.create)
+    
+    @QtCore.Slot()
+    def create(self):
+        self.platform_gen.height = self.platform_h_dspnbx.value()
+        self.platform_gen.radius = self.platform_r_dspnbx.value()
+        self.platform_gen.create_platform()
