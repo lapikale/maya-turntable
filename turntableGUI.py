@@ -108,3 +108,7 @@ class PlatformGUI(QtWidgets.QWidget):
         self.platform_gen.height = self.platform_h_dspnbx.value()
         self.platform_gen.radius = self.platform_r_dspnbx.value()
         self.platform_gen.create_platform()
+
+
+class TTCameraGUI():
+    pass

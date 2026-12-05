@@ -2,8 +2,18 @@ import maya.cmds as cmds
 
 
 # Create turntable animation
-def create_turntable():
-    pass
+class TTCamera():
+
+    # user input values
+    def __init__(self):
+        pass
+
+    def create_turntable(self):
+        # gets selected obj
+        # makes camera
+        # aims camera at obj
+        # create keyframe rotation
+        pass
 
 # Create point light
 
