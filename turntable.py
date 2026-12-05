@@ -10,7 +10,13 @@ class TTCamera():
 
     def create_turntable(self):
         # gets selected obj
+        self.select_obj = cmds.ls(selection=True)
+        if not self.select_obj:
+            cmds.warning("Select an object to make a turntable for.")
+
         # makes camera
+        self.tt_cam = cmds.camera(name="tt_camera")
+
         # aims camera at obj
         # create keyframe rotation
         pass
