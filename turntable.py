@@ -18,6 +18,8 @@ class Turntable():
         self.tt_cam_transform, self.tt_cam_shape = cmds.camera(name="tt_camera")
         self.tt_grp = cmds.group(self.tt_cam_transform, name="tt_grp")
         cmds.setAttr(f"{self.tt_cam_shape}.focalLength", self.focal_len)
+        if cmds.objExists("tt_grp"):
+            cmds.delete("tt_grp")
 
         self.bbox = cmds.exactWorldBoundingBox(self.select_obj)
         self.bbox_x = (self.bbox[0]+self.bbox[3]/2)
@@ -43,7 +45,7 @@ class Turntable():
         self.start_frame = 1
         self.end_frame = self.total_frames
         cmds.playbackOptions(minTime=self.start_frame, maxTime=self.end_frame)
-        self.rot_dir = 360 if self.clockwise else -360
+        self.rot_dir = -360 if self.clockwise else 360
         cmds.setKeyframe(self.tt_grp, attribute="rotateY", time=self.start_frame,
                          value=0)
         cmds.setKeyframe(self.tt_grp, attribute="rotateY", time=self.end_frame, 
