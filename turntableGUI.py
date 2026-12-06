@@ -10,6 +10,7 @@ import turntable
 importlib.reload(turntable)
 from turntable import Light
 from turntable import Platform
+from turntable import Turntable
 
 
 def get_main_maya_win():
@@ -111,4 +112,36 @@ class PlatformGUI(QtWidgets.QWidget):
 
 
 class TTCameraGUI():
-    pass
+
+    def __init__(self):
+        super().__init__()
+        self.tt_cam_gen = Turntable()
+        self.create_layout()
+        self.create_connections()
+
+    def create_layout(self):
+        self.main_lay = QtWidgets.QVBoxLayout()
+        self._form_ui()
+        self.create_btn = QtWidgets.QPushButton("Create Turntable")
+        self.main_lay.addWidget(self.create_btn)
+        self.setLayout(self.main_lay)
+        # group boxes for cam and anim edits
+
+    def _form_ui(self):
+        self.form_lay = QtWidgets.QFormLayout()
+        self.tt_cam_edit()
+        self.main_lay.addLayout(self.form_lay)
+
+    def tt_cam_edit(self):
+        # camera edit
+        self.cam_h_dspnbx = QtWidgets.QDoubleSpinBox()
+        self.cam_d_dspnbox = QtWidgets.QDoubleSpinBox()
+        # animation edit
+
+
+    def create_connections(self):
+        self.create_btn.clicked.connect(self.create)
+
+    @QtCore.Slot()
+    def create(self):
+        pass
