@@ -6,20 +6,33 @@ class TTCamera():
 
     # user input values
     def __init__(self):
-        pass
-
+        self.focal_len = 50
+        self.height = 3
+        self.distance = 15
+    
     def create_turntable(self):
         # gets selected obj
         self.select_obj = cmds.ls(selection=True)
         if not self.select_obj:
             cmds.warning("Select an object to make a turntable for.")
-
-        # makes camera
-        self.tt_cam = cmds.camera(name="tt_camera")
+        
+        # makes camera    
+        self.tt_cam_transform, self.tt_cam_shape = cmds.camera(name="tt_camera")
+        self.tt_grp = cmds.group(self.tt_cam_transform, name="tt_grp")
+        cmds.setAttr(f"{self.tt_cam_shape}.focalLength", self.focal_len)
 
         # aims camera at obj
+        self.bbox = cmds.exactWorldBoundingBox(self.select_obj)
+        self.bbox_x = (self.bbox[0]+self.bbox[3]/2)
+        self.bbox_y = (self.bbox[1]+self.bbox[4]/2)
+        self.bbox_z = (self.bbox[2]+self.bbox[5]/2)
+        cmds.xform(self.tt_grp, worldSpace=True, translation=(self.bbox_x, 
+                                                              self.bbox_y, 
+                                                              self.bbox_z))
+        cmds.setAttr(f"{self.tt_cam_transform}.translate", 0, self.height, 
+                     self.distance)
+
         # create keyframe rotation
-        pass
 
 # Create point light
 
