@@ -11,10 +11,6 @@ class Turntable():
         self.clockwise = True
     
     def create_tt_camera(self):
-        self.select_obj = cmds.ls(selection=True)
-        if not self.select_obj:
-            cmds.warning("Select an object to make a turntable for.")
-           
         self.tt_cam_transform, self.tt_cam_shape = cmds.camera(name="tt_camera")
         self.tt_grp = cmds.group(self.tt_cam_transform, name="tt_grp")
         cmds.setAttr(f"{self.tt_cam_shape}.focalLength", self.focal_len)
@@ -67,8 +63,6 @@ class Platform():
     def __init__(self):
         self.height = 0.5
         self.radius = 3
-        if cmds.objExists("platform"):
-            cmds.delete("platform")
 
     def create_platform(self):
         self.platform = cmds.polyCylinder(name="platform", height=self.height, 

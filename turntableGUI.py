@@ -32,9 +32,11 @@ class TurntableGUI(QtWidgets.QWidget):
         self.tabs = QtWidgets.QTabWidget()
         self.light_tab = LightGUI()
         self.platform_tab = PlatformGUI()
+        self.tt_camera_tab = TTCameraGUI()
 
         self.tabs.addTab(self.light_tab, "Add Light")
         self.tabs.addTab(self.platform_tab, "Add Platform")
+        self.tabs.addTab(self.tt_camera_tab, "Turntable")
 
         self.main_lay.addWidget(self.tabs)
 
@@ -106,6 +108,10 @@ class PlatformGUI(QtWidgets.QWidget):
     
     @QtCore.Slot()
     def create(self):
+        if cmds.objExists("platform"):
+            cmds.delete("platform")
+            return
+
         self.platform_gen.height = self.platform_h_dspnbx.value()
         self.platform_gen.radius = self.platform_r_dspnbx.value()
         self.platform_gen.create_platform()
@@ -126,7 +132,6 @@ class TTCameraGUI(QtWidgets.QWidget):
         self.main_lay.addWidget(self.create_btn)
         self.setLayout(self.main_lay)
 
-        # group boxes for cam and anim edits
     def _grp_boxes(self):
         self.cam_grp_box = QtWidgets.QGroupBox("Camera Edit")
         self.anim_grp_box = QtWidgets.QGroupBox("Animation Edit")
@@ -144,7 +149,6 @@ class TTCameraGUI(QtWidgets.QWidget):
         self.main_lay.addWidget(self.anim_grp_box)
 
     def tt_cam_edit(self):
-        # camera edit
         self.cam_h_dspnbx = QtWidgets.QDoubleSpinBox()
         self.cam_h_dspnbx.setValue(3)
         self.cam_d_dspnbx = QtWidgets.QDoubleSpinBox()
@@ -157,7 +161,6 @@ class TTCameraGUI(QtWidgets.QWidget):
         self.cam_lay.addRow("Cam Focal Length", self.cam_fl_dspnbx)
 
     def tt_anim_edit(self):
-        # animation edit
         self.anim_tf_spnbx = QtWidgets.QDoubleSpinBox()
         self.anim_tf_spnbx.setButtonSymbols(QtWidgets.QAbstractSpinBox.
                                             ButtonSymbols.NoButtons)
@@ -175,6 +178,14 @@ class TTCameraGUI(QtWidgets.QWidget):
 
     @QtCore.Slot()
     def create(self):
+        self.select_obj = cmds.ls(selection=True)
+        if not self.select_obj:
+            cmds.warning("Select an object to make a turntable for.")
+            return
+        if cmds.objExists("tt_grp"):
+            cmds.delete("tt_grp")
+            return
+        
         self.tt_cam_gen.height = self.cam_h_dspnbx.value()
         self.tt_cam_gen.distance = self.cam_d_dspnbx.value()
         self.tt_cam_gen.focal_len = self.cam_fl_dspnbx.value()
