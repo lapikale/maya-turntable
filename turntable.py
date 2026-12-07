@@ -18,8 +18,6 @@ class Turntable():
         self.tt_cam_transform, self.tt_cam_shape = cmds.camera(name="tt_camera")
         self.tt_grp = cmds.group(self.tt_cam_transform, name="tt_grp")
         cmds.setAttr(f"{self.tt_cam_shape}.focalLength", self.focal_len)
-        if cmds.objExists("tt_grp"):
-            cmds.delete("tt_grp")
 
         self.bbox = cmds.exactWorldBoundingBox(self.select_obj)
         self.bbox_x = (self.bbox[0]+self.bbox[3]/2)

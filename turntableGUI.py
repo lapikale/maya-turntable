@@ -89,9 +89,9 @@ class PlatformGUI(QtWidgets.QWidget):
         self.setLayout(self.main_lay)
 
     def _form_ui(self):
-            self.form_lay = QtWidgets.QFormLayout()
-            self.platform_edit()
-            self.main_lay.addLayout(self.form_lay)
+        self.form_lay = QtWidgets.QFormLayout()
+        self.platform_edit()
+        self.main_lay.addLayout(self.form_lay)
     
     def platform_edit(self):
         self.platform_h_dspnbx = QtWidgets.QDoubleSpinBox()
@@ -111,7 +111,7 @@ class PlatformGUI(QtWidgets.QWidget):
         self.platform_gen.create_platform()
 
 
-class TTCameraGUI():
+class TTCameraGUI(QtWidgets.QWidget):
 
     def __init__(self):
         super().__init__()
@@ -121,27 +121,66 @@ class TTCameraGUI():
 
     def create_layout(self):
         self.main_lay = QtWidgets.QVBoxLayout()
-        self._form_ui()
+        self._grp_boxes()
         self.create_btn = QtWidgets.QPushButton("Create Turntable")
         self.main_lay.addWidget(self.create_btn)
         self.setLayout(self.main_lay)
-        # group boxes for cam and anim edits
 
-    def _form_ui(self):
-        self.form_lay = QtWidgets.QFormLayout()
+        # group boxes for cam and anim edits
+    def _grp_boxes(self):
+        self.cam_grp_box = QtWidgets.QGroupBox("Camera Edit")
+        self.anim_grp_box = QtWidgets.QGroupBox("Animation Edit")
+
+        self.cam_lay = QtWidgets.QFormLayout()
+        self.anim_lay = QtWidgets.QFormLayout()
+
+        self.cam_grp_box.setLayout(self.cam_lay)
+        self.anim_grp_box.setLayout(self.anim_lay)
+
         self.tt_cam_edit()
-        self.main_lay.addLayout(self.form_lay)
+        self.tt_anim_edit()
+
+        self.main_lay.addWidget(self.cam_grp_box)
+        self.main_lay.addWidget(self.anim_grp_box)
 
     def tt_cam_edit(self):
         # camera edit
         self.cam_h_dspnbx = QtWidgets.QDoubleSpinBox()
-        self.cam_d_dspnbox = QtWidgets.QDoubleSpinBox()
-        # animation edit
+        self.cam_h_dspnbx.setValue(3)
+        self.cam_d_dspnbx = QtWidgets.QDoubleSpinBox()
+        self.cam_d_dspnbx.setValue(15)
+        self.cam_fl_dspnbx = QtWidgets.QDoubleSpinBox()
+        self.cam_fl_dspnbx.setValue(50)
 
+        self.cam_lay.addRow("Cam Height", self.cam_h_dspnbx)
+        self.cam_lay.addRow("Cam Distance", self.cam_d_dspnbx)
+        self.cam_lay.addRow("Cam Focal Length", self.cam_fl_dspnbx)
+
+    def tt_anim_edit(self):
+        # animation edit
+        self.anim_tf_spnbx = QtWidgets.QDoubleSpinBox()
+        self.anim_tf_spnbx.setButtonSymbols(QtWidgets.QAbstractSpinBox.
+                                            ButtonSymbols.NoButtons)
+        self.anim_tf_spnbx.setDecimals(0)
+        self.anim_tf_spnbx.setMaximum(1000000000)
+        self.anim_tf_spnbx.setValue(100)
+
+        self.anim_cw_chkbx = QtWidgets.QCheckBox()
+
+        self.anim_lay.addRow("Total Frames", self.anim_tf_spnbx)
+        self.anim_lay.addRow("Counter Clockwise", self.anim_cw_chkbx)
 
     def create_connections(self):
         self.create_btn.clicked.connect(self.create)
 
     @QtCore.Slot()
     def create(self):
-        pass
+        self.tt_cam_gen.height = self.cam_h_dspnbx.value()
+        self.tt_cam_gen.distance = self.cam_d_dspnbx.value()
+        self.tt_cam_gen.focal_len = self.cam_fl_dspnbx.value()
+
+        self.tt_cam_gen.total_frames = self.anim_tf_spnbx.value()
+        self.tt_cam_gen.clockwise = not self.anim_cw_chkbx.isChecked()
+
+        self.tt_cam_gen.create_tt_camera()
+        self.tt_cam_gen.create_tt_animation()
